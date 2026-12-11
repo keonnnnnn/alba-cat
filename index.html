@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b1e14">
+<title>알바캣 — 카페 알바 타이밍 아케이드</title>
+
+<meta name="description" content="손님 전표를 읽고 알맞은 키로 서빙하는 카페 알바 타이밍 아케이드. 하트 3개, 오전 오픈부터 마감 해피아워까지 — 하루 한 판, 3분.">
+<meta name="author" content="DaruLab">
+<link rel="canonical" href="https://keonnnnnn.github.io/alba-cat/">
+
+<!-- icons -->
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- Open Graph (SNS / messenger preview) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DaruLab Arcade">
+<meta property="og:title" content="알바캣 — 카페 알바 타이밍 아케이드">
+<meta property="og:description" content="손님 전표를 읽고 알맞은 키로 서빙! 오전 오픈부터 마감 해피아워까지, 하트 3개로 버티는 카페 알바 게임.">
+<meta property="og:url" content="https://keonnnnnn.github.io/alba-cat/">
+<meta property="og:image" content="https://keonnnnnn.github.io/alba-cat/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alba Cat — 아침 오픈 준비를 마친 앞치마 고양이">
+<meta property="og:locale" content="ko_KR">
+
+<!-- Twitter / X card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="알바캣 — 카페 알바 타이밍 아케이드">
+<meta name="twitter:description" content="손님 전표를 읽고 알맞은 키로 서빙! 오전 오픈부터 마감 해피아워까지, 하트 3개로 버티는 카페 알바 게임.">
+<meta name="twitter:image" content="https://keonnnnnn.github.io/alba-cat/og-image.jpg">
+<style>
+  :root {
+    --cream: #FBF3E6;
+    --paper: #FFFCF3;
+    --paper-2: #F4E7D0;
+    --ink: #3A2A1E;
+    --ink-2: #6B5442;
+    --line: #D8C5A6;
+    --sage: #5F8F6E;
+    --sage-d: #3D6A4C;
+    --sage-l: #9CC9B4;
+    --caramel: #C97B3C;
+    --amber: #E8A44C;
+    --rose: #C4554D;
+    --rose-d: #8C322C;
+    --wood: #B67F48;
+    --wood-d: #7A4E28;
+    --wood-l: #D8A468;
+    --lcd: #26302A;
+    --lcd-txt: #FFD27A;
+    --shadow: rgba(58, 42, 30, .28);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --cream: #201810;
+      --paper: #2E2318;
+      --paper-2: #3A2C1E;
+      --ink: #F3E3C9;
+      --ink-2: #C4AA8C;
+      --line: #5A4630;
+      --shadow: rgba(0, 0, 0, .5);
+      --paper-shadow: rgba(0, 0, 0, .55);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    background: #1b130d;
+    font-family: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    color: var(--ink);
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  img { -webkit-user-drag: none; }
+
+  #stage {
+    position: fixed; inset: 0;
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #cfa877;
+    isolation: isolate;
+  }
+  /* ---------- background scene ---------- */
+  #bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: #E2C79F url("bg.jpg") center 34% / cover no-repeat;
+  }
+  #bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 70% at 50% 8%, rgba(255, 244, 218, .38) 0%, rgba(255, 244, 218, 0) 60%),
+      linear-gradient(180deg, rgba(40, 26, 14, .30) 0%, rgba(40, 26, 14, 0) 22%, rgba(40, 26, 14, 0) 62%, rgba(40, 26, 14, .34) 100%);
+  }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: relative; z-index: 7;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 6px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #topRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #bandChip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px 5px 9px;
+    background: rgba(30, 20, 12, .52);
+    color: #FFEBC9;
+    border: 2px solid rgba(255, 226, 176, .42);
+    border-radius: 999px;
+    font-size: 12.5px; font-weight: 700;
+    letter-spacing: .02em;
+    backdrop-filter: blur(2px);
+  }
+  #bandChip .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #FFD27A; box-shadow: 0 0 8px #FFC65A;
+  }
+  #clock {
+    font-family: 'Barlow Condensed', 'JetBrains Mono', monospace;
+    font-size: 13px; letter-spacing: .08em; color: #FFD9A0;
+  }
+  #tools { display: flex; gap: 6px; }
+  #tools button {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    background: rgba(251, 243, 230, .92);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 0 2px 0 rgba(58, 42, 30, .4);
+    font-size: 12px; font-weight: 800; color: var(--ink);
+    font-family: 'Barlow Condensed', sans-serif; letter-spacing: .06em;
+  }
+  #tools button:active { transform: translateY(2px); box-shadow: none; }
+  #soundBtn { font-size: 15px; }
+
+  #statRow { display: flex; align-items: stretch; gap: 7px; }
+  #wagePlate {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px 7px;
+    background: var(--lcd);
+    border: 2px solid #0F1512;
+    border-radius: 12px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), 0 2px 0 rgba(0, 0, 0, .3);
+  }
+  #wagePlate .k {
+    font-size: 10px; font-weight: 800; letter-spacing: .16em;
+    color: #9CBF9F; text-transform: uppercase;
+  }
+  #wagePlate .v {
+    font-family: 'JetBrains Mono', 'Barlow Condensed', monospace;
+    font-size: 23px; font-weight: 700; line-height: 1;
+    color: var(--lcd-txt);
+    text-shadow: 0 0 10px rgba(255, 190, 90, .45);
+    letter-spacing: -.02em;
+  }
+  #wagePlate .tip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: #7FA98A; margin-left: auto;
+  }
+  #hearts { display: flex; align-items: center; gap: 1px; padding: 0 2px; }
+  #hearts span {
+    font-size: 19px; line-height: 1; color: #E4635A;
+    text-shadow: 0 2px 0 rgba(90, 30, 24, .35);
+    transition: transform .18s ease, opacity .25s ease, filter .25s;
+  }
+  #hearts span.lost { opacity: .28; filter: grayscale(1); transform: scale(.78); }
+  #hearts span.hit { animation: heartHit .42s ease; }
+  @keyframes heartHit { 0% { transform: scale(1.5) } 40% { transform: scale(.7) rotate(-14deg) } 100% { transform: scale(1) } }
+  #comboChip {
+    display: flex; align-items: baseline; gap: 2px;
+    padding: 5px 10px 4px;
+    background: rgba(251, 243, 230, .92);
+    border: 2px solid var(--ink);
+    border-radius: 11px;
+    box-shadow: 0 2px 0 rgba(58, 42, 30, .4);
+    color: var(--ink);
+    transition: transform .16s ease, background .2s;
+  }
+  #comboChip .x { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; color: var(--caramel); }
+  #comboChip b { font-family: 'JetBrains Mono', monospace; font-size: 17px; line-height: 1; }
+  #comboChip .k { font-size: 9px; font-weight: 800; letter-spacing: .08em; color: var(--ink-2); margin-left: 2px; }
+  #comboChip.on { background: #FFE9B8; transform: scale(1.04) rotate(-1.5deg); }
+  #comboChip.on b { color: var(--rose-d); }
+  @media (prefers-color-scheme: dark) {
+    #comboChip.on { background: #5A4123; }
+  }
+
+  /* ---------- scene ---------- */
+  #scene {
+    position: relative; z-index: 2;
+    flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column;
+  }
+  #slipWrap {
+    position: relative;
+    height: 176px;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 16px;
+  }
+  #rail {
+    position: absolute; top: 4px; left: 0; right: 0; height: 7px;
+    background: linear-gradient(180deg, #E9DCC6 0%, #A98D69 45%, #6E5539 100%);
+    border-top: 1px solid rgba(255, 255, 255, .5);
+    box-shadow: 0 3px 6px rgba(30, 18, 8, .35);
+  }
+  #rail::before, #rail::after {
+    content: ""; position: absolute; top: -3px; width: 9px; height: 13px; border-radius: 3px;
+    background: linear-gradient(180deg, #F2E7D2, #7C6144);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+  #rail::before { left: 10px; }
+  #rail::after { right: 10px; }
+
+  .slip {
+    position: relative;
+    width: min(74%, 236px);
+    padding: 7px 12px 10px;
+    background: var(--paper);
+    border-radius: 3px;
+    transform-origin: 50% -10px;
+    filter: drop-shadow(0 9px 12px rgba(40, 24, 10, .38));
+    color: var(--ink);
+  }
+  .slip::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 9px;
+    background: radial-gradient(circle at 7px 0, var(--paper) 7px, transparent 7.5px) 0 0 / 14px 9px repeat-x;
+  }
+  .slip.in { animation: hangIn .34s cubic-bezier(.2, .9, .3, 1.3) both; }
+  @keyframes hangIn {
+    0% { transform: translateY(-140%) rotate(0deg); opacity: .4 }
+    70% { transform: translateY(4%) rotate(-3deg); opacity: 1 }
+    100% { transform: translateY(0) rotate(-1.2deg) }
+  }
+  .slip.settled { animation: swing 2.6s ease-in-out infinite alternate; }
+  @keyframes swing {
+    from { transform: rotate(-1.2deg) }
+    to { transform: rotate(1.4deg) }
+  }
+  .slip .clip {
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    width: 26px; height: 13px; border-radius: 3px;
+    background: linear-gradient(180deg, #D9CBB2, #8C7350);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  }
+  .slip .clip::after {
+    content: ""; position: absolute; inset: 3px 5px; border-radius: 2px;
+    background: radial-gradient(circle at 50% 50%, #5B4730 2px, transparent 2.5px);
+  }
+  .slipHead {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; letter-spacing: .06em;
+    color: var(--ink-2);
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .slipIcon {
+    font-size: 44px; line-height: 1; text-align: center;
+    margin: 8px 0 2px;
+    filter: drop-shadow(0 3px 2px rgba(60, 40, 20, .22));
+  }
+  .slipName {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 19px; text-align: center; line-height: 1.2;
+    color: var(--ink);
+  }
+  .slipNote {
+    font-size: 10.5px; font-weight: 700; text-align: center; line-height: 1.3;
+    color: var(--rose);
+    margin-top: 3px;
+    min-height: 14px;
+  }
+  .gauge {
+    position: relative; height: 7px; margin-top: 8px;
+    background: var(--paper-2);
+    border-radius: 999px; overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(60, 40, 20, .25);
+  }
+  .gauge i {
+    position: absolute; inset: 0 auto 0 0; width: 100%;
+    background: linear-gradient(90deg, var(--sage) 0%, #7FB98B 100%);
+    border-radius: 999px;
+    transition: background .2s;
+  }
+  .gauge.warn i { background: linear-gradient(90deg, #E2A03C, var(--amber)); }
+  .gauge.crit i { background: linear-gradient(90deg, #D4614F, var(--rose)); }
+
+  /* trap ticket */
+  .slip.trap { background: #FCEBE4; }
+  .slip.trap::after { background: radial-gradient(circle at 7px 0, #FCEBE4 7px, transparent 7.5px) 0 0 / 14px 9px repeat-x; }
+  .slip.trap .slipHead { color: var(--rose-d); border-bottom-color: #E4B9AC; }
+  .slip.trap .slipName { color: var(--rose-d); }
+  .slip.trap .gauge i { background: linear-gradient(90deg, #B8493F, #D9786A); }
+  @media (prefers-color-scheme: dark) {
+    .slip.trap { background: #4A2622; }
+    .slip.trap::after { background: radial-gradient(circle at 7px 0, #4A2622 7px, transparent 7.5px) 0 0 / 14px 9px repeat-x; }
+    .slip.trap .slipHead { border-bottom-color: #7A4640; }
+    .slip.trap .slipName { color: #FFC2B4; }
+  }
+
+  #floor { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 430px; align-self: center; }
+  #cat {
+    position: absolute; left: 2%; bottom: -12%; height: 90%;
+    z-index: 3;
+    pointer-events: none;
+  }
+  #cat img {
+    height: 100%; width: auto; display: block;
+    filter: drop-shadow(0 14px 14px rgba(40, 24, 10, .32));
+    transition: transform .18s ease;
+  }
+  #cat img.bounce { animation: catBounce .5s ease; }
+  @keyframes catBounce {
+    0% { transform: translateY(0) scale(1) }
+    35% { transform: translateY(-9px) scale(1.04) }
+    100% { transform: translateY(0) scale(1) }
+  }
+  #cust {
+    position: absolute; right: -7%; bottom: -2%; height: 78%;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 10px rgba(40, 24, 10, .3));
+  }
+  #cust svg { height: 100%; width: auto; display: block; }
+  #cust.enter { animation: custIn .3s ease both; }
+  @keyframes custIn {
+    from { transform: translateX(34px); opacity: 0 }
+    to { transform: translateX(0); opacity: 1 }
+  }
+  #cust .body-bob { animation: bob 2.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  @keyframes bob { from { transform: translateY(0) } to { transform: translateY(-3px) } }
+
+  /* ---------- fx layer ---------- */
+  #fx { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+  .float {
+    position: absolute;
+    font-family: 'JetBrains Mono', 'Barlow Condensed', monospace;
+    font-weight: 700; font-size: 17px;
+    color: #2F6B45;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, .85), 0 0 12px rgba(255, 255, 255, .6);
+    animation: floatUp .95s ease-out forwards;
+    white-space: nowrap;
+  }
+  .float.neg { color: var(--rose-d); }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, 0) scale(.8); opacity: 0 }
+    18% { transform: translate(-50%, -10px) scale(1.06); opacity: 1 }
+    100% { transform: translate(-50%, -62px) scale(1); opacity: 0 }
+  }
+  .spark {
+    position: absolute; font-size: 15px;
+    animation: sparkOut .8s ease-out forwards;
+  }
+  @keyframes sparkOut {
+    0% { transform: translate(-50%, -50%) scale(.6); opacity: 0 }
+    25% { opacity: 1 }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.05); opacity: 0 }
+  }
+  .flash {
+    position: absolute; inset: 0; z-index: 40; background: #fff;
+    animation: flashOut .42s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes flashOut { 0% { opacity: 0 } 10% { opacity: .82 } 100% { opacity: 0 } }
+  #resToast {
+    position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+    max-width: min(320px, 84%);
+    padding: 10px 16px 11px;
+    background: rgba(255, 252, 243, .98);
+    color: #3A2A1E;
+    border: 2px solid #3A2A1E;
+    border-radius: 14px;
+    box-shadow: 0 5px 0 rgba(58, 42, 30, .35), 0 14px 26px rgba(0, 0, 0, .45);
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px; line-height: 1.4; text-align: center;
+    white-space: pre-line;
+    opacity: 0; pointer-events: none; z-index: 5;
+  }
+  #resToast.show { animation: resToastPop 2.4s ease forwards; }
+  @keyframes resToastPop {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(.94) }
+    10% { opacity: 1; transform: translate(-50%, 0) scale(1.02) }
+    17% { transform: translate(-50%, 0) scale(1) }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -6px) scale(.98) }
+  }
+  #toastWrap {
+    position: absolute; left: 0; right: 0; bottom: 6px;
+    display: flex; justify-content: center;
+    padding: 0 12px;
+    pointer-events: none;
+  }
+  #toast {
+    max-width: 100%;
+    padding: 8px 14px 9px;
+    background: rgba(255, 252, 243, .97);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 4px 0 rgba(58, 42, 30, .32);
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px; line-height: 1.35; text-align: center;
+    opacity: 0; pointer-events: none;
+    white-space: pre-line;
+  }
+  #toast.show { animation: toastPop 1.9s ease forwards; }
+  @keyframes toastPop {
+    0% { opacity: 0; transform: translateY(10px) scale(.94) }
+    12% { opacity: 1; transform: translateY(0) scale(1.02) }
+    20% { transform: translateY(0) scale(1) }
+    82% { opacity: 1; transform: translateY(0) scale(1) }
+    100% { opacity: 0; transform: translateY(-4px) scale(.98) }
+  }
+
+  /* ---------- pad ---------- */
+  #pad {
+    position: relative; z-index: 8;
+    padding: 8px 9px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    background:
+      repeating-linear-gradient(90deg, rgba(90, 52, 20, .07) 0 2px, rgba(90, 52, 20, 0) 2px 11px),
+      linear-gradient(180deg, #DCAE75 0%, #C68F55 22%, #B67F48 62%, #A26F3C 100%);
+    border-top: 3px solid var(--wood-d);
+    box-shadow: 0 -12px 28px rgba(40, 24, 10, .35), inset 0 2px 0 rgba(255, 236, 205, .45);
+  }
+  #padTop {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px; letter-spacing: .14em;
+    color: rgba(48, 30, 14, .62);
+    text-transform: uppercase;
+  }
+  #leds { display: flex; gap: 3px; }
+  #leds i { width: 4px; height: 4px; border-radius: 50%; background: rgba(60, 36, 16, .35); }
+  #leds i.on { background: #7BD08C; box-shadow: 0 0 5px #7BD08C; }
+  #keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .key {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-height: 66px;
+    padding: 7px 3px 6px;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #FFFDF6 0%, #F7EBD6 62%, #EFE0C4 100%);
+    border: 3px solid #43301E;
+    box-shadow: 0 5px 0 #8A5B32, 0 9px 14px rgba(40, 24, 10, .3);
+    color: #3A2A1E;
+    transition: transform .06s ease, box-shadow .06s ease, filter .12s;
+  }
+  .key .ico { font-size: 27px; line-height: 1; filter: drop-shadow(0 2px 1px rgba(60, 40, 20, .2)); }
+  .key .nm {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px; line-height: 1.15; letter-spacing: -.01em;
+    text-align: center; white-space: nowrap;
+  }
+  .key:active, .key.press {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 #8A5B32, 0 2px 4px rgba(40, 24, 10, .3);
+    filter: brightness(.98);
+  }
+  .key.bad { animation: keyShake .34s ease; }
+  @keyframes keyShake {
+    0%, 100% { transform: translateX(0) }
+    20% { transform: translateX(-5px) rotate(-1deg) }
+    50% { transform: translateX(5px) rotate(1deg) }
+    80% { transform: translateX(-2px) }
+  }
+  #passBtn {
+    width: 100%;
+    margin-top: 7px;
+    min-height: 44px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 7px 10px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #6E9C7C 0%, #54805F 100%);
+    border: 3px solid #2E4F39;
+    box-shadow: 0 4px 0 #24402D, 0 7px 12px rgba(40, 24, 10, .28);
+    color: #F3FBF4;
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  #passBtn .ico { font-size: 19px; line-height: 1; }
+  #passBtn .nm { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 13.5px; letter-spacing: .01em; }
+  #passBtn:active, #passBtn.press {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #24402D, 0 2px 4px rgba(40, 24, 10, .3);
+  }
+  #passBtn.bad { animation: keyShake .34s ease; }
+  .pad-note {
+    margin-top: 6px; text-align: center;
+    font-size: 9.5px; color: rgba(48, 30, 14, .55);
+    font-weight: 600; letter-spacing: .02em;
+  }
+
+  /* ---------- overlays ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    background: radial-gradient(120% 80% at 50% 34%, rgba(40, 26, 14, .62) 0%, rgba(22, 14, 8, .88) 100%);
+    backdrop-filter: blur(3px);
+    animation: fadeIn .25s ease both;
+  }
+  .overlay.hidden { display: none; }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  .overlay.fadeout { animation: fadeOut .22s ease both; }
+  @keyframes fadeOut { to { opacity: 0 } }
+
+  /* start card */
+  #start {
+    background:
+      radial-gradient(120% 80% at 50% 30%, rgba(42, 27, 15, .55) 0%, rgba(20, 13, 7, .9) 100%);
+  }
+  .shopCard {
+    position: relative;
+    width: 100%; max-width: 340px;
+    padding: 16px 18px 14px;
+    background: linear-gradient(180deg, #4B3122 0%, #39220F 58%, #2E1A0C 100%);
+    border: 3px solid #1F1206;
+    border-radius: 18px;
+    box-shadow: 0 12px 0 rgba(20, 12, 6, .55), 0 22px 40px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 226, 180, .2);
+    color: #F8E9CC;
+    text-align: center;
+    transform: rotate(-1deg);
+  }
+  .shopCard::after {
+    content: ""; position: absolute; inset: 6px; border: 1px solid rgba(240, 200, 140, .26); border-radius: 13px; pointer-events: none;
+  }
+  .cord { position: absolute; top: -26px; width: 3px; height: 26px; background: #C9A479; border-radius: 2px; opacity: .8; }
+  .cord.l { left: 26%; } .cord.r { right: 26%; }
+  .kicker {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 11px; letter-spacing: .26em;
+    color: #D8A86A; text-indent: .32em; margin-bottom: 2px;
+  }
+  .cardTitle {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 40px; line-height: 1; letter-spacing: .02em;
+    color: #FFDFA8;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, .45);
+  }
+  .cardSub {
+    margin-top: 5px;
+    font-size: 12.5px; line-height: 1.45; color: #E8CFA8;
+  }
+  .heroRow { display: flex; align-items: flex-end; justify-content: center; margin: 2px 0 0; }
+  #heroCat { height: 104px; width: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+  .bestRow {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    margin-top: 6px;
+    padding: 6px 8px;
+    background: rgba(255, 226, 176, .1);
+    border: 1px solid rgba(255, 214, 160, .3);
+    border-radius: 9px;
+  }
+  .bestRow > div { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .bestRow span { font-size: 9.5px; letter-spacing: .06em; color: #D6B98E; }
+  .bestRow b { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FFD79A; }
+  #startBtn {
+    display: block; width: 100%;
+    margin-top: 12px;
+    padding: 13px 10px 14px;
+    background: linear-gradient(180deg, #FFD894 0%, #EEB25E 100%);
+    color: #3A2412;
+    border: 3px solid #22160B;
+    border-radius: 14px;
+    box-shadow: 0 5px 0 rgba(20, 12, 6, .55);
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 19px; letter-spacing: .01em;
+    animation: startPulse 2.2s ease-in-out infinite;
+  }
+  #startBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(20, 12, 6, .55); }
+  @keyframes startPulse { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-2px) } }
+  #introBtn2 {
+    display: block; width: 100%; margin-top: 8px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 2px solid rgba(255, 214, 160, .45);
+    color: #F2DCB8;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    font-size: 12px; letter-spacing: .16em; text-indent: .16em;
+  }
+  #introBtn2:active { background: rgba(255, 214, 160, .16); }
+  .howto {
+    margin-top: 10px; padding-top: 9px;
+    border-top: 1px dashed rgba(255, 214, 160, .3);
+    text-align: left;
+    font-size: 11px; line-height: 1.65; color: #DCC19C;
+  }
+  .howto li { list-style: none; display: flex; gap: 6px; align-items: flex-start; }
+  .howto ul { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+  .howto .e { flex: 0 0 18px; width: 18px; text-align: center; font-size: 12px; line-height: 1.6; }
+
+  /* intro comic */
+  #intro { cursor: pointer; }
+  #skipBtn {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px;
+    z-index: 3;
+    padding: 7px 13px 8px;
+    background: rgba(251, 243, 230, .16);
+    border: 2px solid rgba(255, 226, 176, .5);
+    border-radius: 10px;
+    color: #F8E2BE;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    font-size: 11.5px; letter-spacing: .18em; text-indent: .18em;
+  }
+  #skipBtn:active { background: rgba(251, 243, 230, .3); }
+  #panelWrap { width: 100%; max-width: 330px; }
+  #panelShot {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 3px solid #F3E2C4;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+    background: #2b1d12;
+  }
+  #panelShot img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  #panelShot .stamp {
+    position: absolute; left: 8px; top: 8px;
+    padding: 3px 7px 4px;
+    background: rgba(20, 12, 6, .72);
+    border: 1px solid rgba(255, 226, 176, .4);
+    border-radius: 5px;
+    color: #FFDCAE;
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .1em;
+  }
+  #panelCap {
+    margin-top: 12px;
+    text-align: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 16px; line-height: 1.45;
+    color: #FBEBCE;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+    min-height: 44px;
+  }
+  #panelDots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  #panelDots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 226, 176, .3); transition: background .2s, transform .2s; }
+  #panelDots i.on { background: #FFD79A; transform: scale(1.3); }
+
+  /* band card */
+  #bandCard .cardWrap {
+    width: 100%; max-width: 300px;
+    text-align: center;
+    animation: cardIn .32s cubic-bezier(.2, .9, .3, 1.3) both;
+  }
+  @keyframes cardIn { from { transform: scale(.86) rotate(-3deg); opacity: 0 } to { transform: scale(1) rotate(-.6deg); opacity: 1 } }
+  .bandPaper {
+    position: relative;
+    padding: 12px 16px 16px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 4px;
+    filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .5));
+  }
+  .bandPaper::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 9px;
+    background: radial-gradient(circle at 7px 0, var(--paper) 7px, transparent 7.5px) 0 0 / 14px 9px repeat-x;
+  }
+  .bandClock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: .18em; color: var(--ink-2);
+  }
+  #bandTitle {
+    margin: 6px 0 0;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 27px; line-height: 1.1; color: var(--ink);
+  }
+  .bandCat { height: 92px; margin: 4px auto -2px; display: block; }
+  #bandCheer {
+    margin: 2px 0 0;
+    font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+    font-weight: 600;
+  }
+  .bandDots { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }
+  .bandDots i {
+    width: 26px; height: 5px; border-radius: 3px;
+    background: var(--paper-2);
+  }
+  .bandDots i.done { background: var(--sage); }
+  .bandDots i.cur { background: var(--caramel); }
+  .bandTip {
+    margin-top: 8px;
+    font-size: 10px; color: var(--ink-2); opacity: .8;
+    font-family: 'Barlow Condensed', sans-serif; letter-spacing: .1em;
+  }
+
+  /* result receipt */
+  #result { align-items: center; padding-top: calc(env(safe-area-inset-top, 0px) + 14px); }
+  #resultInner {
+    width: 100%; max-width: 320px;
+    max-height: 100%; min-height: 0;
+    display: flex; flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  #receipt {
+    width: 100%;
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px 10px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 4px;
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, .55));
+    transform-origin: 50% 0;
+    animation: printOut .7s cubic-bezier(.2, .9, .3, 1.05) both;
+    font-family: 'JetBrains Mono', 'Barlow Condensed', monospace;
+  }
+  @keyframes printOut {
+    0% { transform: scaleY(.04); opacity: .3 }
+    60% { transform: scaleY(1.01); opacity: 1 }
+    100% { transform: scaleY(1); opacity: 1 }
+  }
+  #receipt .rcBrand {
+    text-align: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 20px; letter-spacing: .04em;
+    color: var(--ink);
+  }
+  #receipt .rcShop {
+    text-align: center; font-size: 9.5px; letter-spacing: .2em;
+    color: var(--ink-2); margin-top: 1px; text-indent: .28em;
+  }
+  #receipt .rcDate { text-align: center; font-size: 9.5px; color: var(--ink-2); margin-top: 4px; }
+  .rcDash {
+    height: 1px; margin: 8px 0;
+    background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+  }
+  .rcRow { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; line-height: 1.9; color: var(--ink-2); }
+  .rcRow b { color: var(--ink); font-weight: 700; font-size: 11.5px; }
+  .rcRow.big b { font-size: 13px; }
+  .rcTotal {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14px; color: var(--ink);
+  }
+  .rcTotal b {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px; color: var(--sage-d); letter-spacing: -.02em;
+  }
+  @media (prefers-color-scheme: dark) { .rcTotal b { color: #9CD8B0; } }
+  #rcBest { margin-top: 6px; font-size: 10px; text-align: center; color: var(--ink-2); }
+  #rcBest.new { color: var(--rose-d); font-weight: 700; }
+  @media (prefers-color-scheme: dark) { #rcBest.new { color: #FFB2A4; } }
+  #rcCheer {
+    margin: 2px 0 0; padding: 0 2px;
+    text-align: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13px; line-height: 1.5; color: var(--ink);
+  }
+  .rcBarcode {
+    height: 30px; margin: 10px 6px 4px;
+    background: repeating-linear-gradient(90deg,
+      var(--ink) 0 1px, transparent 1px 3px,
+      var(--ink) 3px 5px, transparent 5px 7px,
+      var(--ink) 7px 8px, transparent 8px 11px,
+      var(--ink) 11px 14px, transparent 14px 16px);
+    opacity: .85;
+  }
+  .rcFoot { text-align: center; font-size: 8.5px; letter-spacing: .18em; color: var(--ink-2); text-indent: .18em; }
+  #resultBtns { width: 100%; display: flex; align-items: stretch; gap: 8px; }
+  #shareBtn, #retryBtn {
+    position: relative;
+    flex: 1 1 0; min-width: 0; min-height: 68px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 9px 5px 11px;
+    border-radius: 16px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    line-height: 1.15;
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  #shareBtn .ico, #retryBtn .ico { font-size: 19px; line-height: 1; }
+  #shareBtn {
+    flex: 1.18 1 0;
+    background: linear-gradient(180deg, #FFC078 0%, #F5854A 42%, #D8453A 100%);
+    color: #FFF9EF;
+    border: 3px solid #2A1108;
+    border-radius: 16px;
+    box-shadow: 0 6px 0 #7E2A1C, 0 11px 18px rgba(30, 8, 2, .45), inset 0 2px 0 rgba(255, 226, 190, .6);
+    font-size: 16.5px; letter-spacing: -.01em;
+    text-shadow: 0 2px 0 rgba(110, 26, 16, .55);
+    overflow: visible;
+    animation: shareBreath 3.2s ease-in-out infinite;
+  }
+  @keyframes shareBreath {
+    0%, 100% { box-shadow: 0 6px 0 #7E2A1C, 0 11px 18px rgba(30, 8, 2, .45), 0 0 10px 0 rgba(255, 158, 70, .25), inset 0 2px 0 rgba(255, 226, 190, .6) }
+    50% { box-shadow: 0 6px 0 #7E2A1C, 0 11px 20px rgba(30, 8, 2, .5), 0 0 22px 4px rgba(255, 158, 70, .55), inset 0 2px 0 rgba(255, 226, 190, .6) }
+  }
+  #shareBtn::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 12px;
+    background: linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.5) 47%, rgba(255,255,255,0) 58%);
+    background-size: 280% 100%; background-position: 150% 0;
+    animation: shineSweep 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shineSweep {
+    0% { background-position: 150% 0 }
+    42% { background-position: -60% 0 }
+    100% { background-position: -60% 0 }
+  }
+  #shareBtn .sub {
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: 10px; letter-spacing: .1em; text-indent: .1em;
+    opacity: .92;
+  }
+  #shareBtn:active { transform: translateY(5px) scale(1); box-shadow: 0 1px 0 #7E2A1C, inset 0 2px 0 rgba(255, 226, 190, .6); animation: none; }
+  #shareBtn.hot { animation: hotGlow 1.8s ease-in-out infinite; }
+  @keyframes hotGlow {
+    0%, 100% { box-shadow: 0 6px 0 #7E2A1C, 0 11px 18px rgba(30, 8, 2, .45), 0 0 0 0 rgba(255, 180, 90, 0), inset 0 2px 0 rgba(255, 226, 190, .6) }
+    50% { box-shadow: 0 6px 0 #7E2A1C, 0 11px 24px rgba(30, 8, 2, .5), 0 0 26px 5px rgba(255, 172, 82, .6), inset 0 2px 0 rgba(255, 226, 190, .6) }
+  }
+  #shareNew {
+    position: absolute; top: -12px; right: 7px; z-index: 2;
+    padding: 2px 8px 3px;
+    background: #FFE28A; color: #85261A;
+    border: 2px solid #2A1108; border-radius: 999px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: .1em; text-indent: .1em;
+    box-shadow: 0 2px 0 rgba(30, 10, 4, .45);
+    transform: rotate(9deg);
+    animation: badgePop 1.6s ease-in-out infinite;
+    text-shadow: none;
+  }
+  #shareNew[hidden] { display: none; }
+  @keyframes badgePop {
+    0%, 100% { transform: rotate(9deg) scale(1) }
+    50% { transform: rotate(6deg) scale(1.1) }
+  }
+  #retryBtn {
+    padding: 9px 5px 11px;
+    background: linear-gradient(180deg, #FFD894 0%, #EEB25E 100%);
+    color: #3A2412;
+    border: 3px solid #22160B;
+    box-shadow: 0 6px 0 rgba(20, 12, 6, .55);
+    font-size: 17px;
+  }
+  #retryBtn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(20, 12, 6, .55); }
+  #resultFoot {
+    width: 100%; display: flex; align-items: center; justify-content: center;
+    gap: 4px; margin-top: -4px;
+  }
+  #resultFoot .sep { width: 1px; height: 10px; background: rgba(255, 226, 176, .3); }
+  #bragLink, #saveBtn {
+    padding: 4px 7px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 10.5px; color: #E8D3B0;
+    text-decoration: none; background: none;
+    opacity: .8;
+  }
+  #bragLink:active, #saveBtn:active { opacity: 1; }
+
+  /* wide screens */
+  @media (min-width: 620px) {
+    body { background: #170f09 url("bg.jpg") center 40% / cover no-repeat fixed; }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(120% 90% at 50% 40%, rgba(24, 15, 8, .55) 0%, rgba(14, 9, 5, .88) 100%);
+    }
+    #stage {
+      max-width: 560px;
+      box-shadow: 0 0 0 1px rgba(255, 226, 176, .16), 0 30px 90px rgba(0, 0, 0, .65);
+      z-index: 1;
+    }
+  }
+  @media (max-height: 720px) {
+    #resultInner { gap: 8px; }
+    #shareBtn, #retryBtn { min-height: 60px; }
+    #shareBtn { font-size: 15.5px; }
+    #hud { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); gap: 4px; }
+    #slipWrap { height: 158px; padding-top: 13px; }
+    .slipIcon { font-size: 36px; margin: 6px 0 1px; }
+    .slipName { font-size: 17px; }
+    .key { min-height: 58px; }
+    .cardTitle { font-size: 34px; }
+    #heroCat { height: 82px; }
+    #wagePlate .v { font-size: 21px; }
+  }
+  @media (max-height: 660px) {
+    #shareBtn, #retryBtn { min-height: 54px; padding: 7px 4px 9px; }
+    #shareBtn { font-size: 14.5px; }
+    #shareBtn .sub { display: none; }
+    #retryBtn { font-size: 15.5px; }
+    #shareBtn .ico, #retryBtn .ico { font-size: 16px; }
+    #slipWrap { height: 138px; padding-top: 11px; }
+    .slip { width: min(66%, 208px); padding: 5px 10px 8px; }
+    .slipIcon { font-size: 29px; margin: 4px 0 0; }
+    .slipName { font-size: 15.5px; }
+    .slipNote { font-size: 9.5px; min-height: 12px; }
+    .gauge { height: 6px; margin-top: 6px; }
+    .key { min-height: 50px; }
+    .key .ico { font-size: 22px; }
+    .key .nm { font-size: 11px; }
+    #passBtn { min-height: 38px; margin-top: 5px; }
+    #passBtn .nm { font-size: 12px; }
+    .pad-note { display: none; }
+    #padTop { padding-bottom: 4px; }
+    #cat { height: 96%; }
+    #cust { height: 84%; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+
+  <header id="hud">
+    <div id="topRow">
+      <div id="bandChip">
+        <span class="dot"></span>
+        <span id="bandName">오전 오픈</span>
+        <span id="clock">09:00</span>
+      </div>
+      <div id="tools">
+        <button id="langBtn" aria-label="language">EN</button>
+        <button id="soundBtn" aria-label="sound">🔊</button>
+      </div>
+    </div>
+    <div id="statRow">
+      <div id="wagePlate">
+        <span class="k" id="wageK">시급</span>
+        <span class="v">₩<b id="wage">10,320</b></span>
+        <span class="tip" id="tipVal">+₩0</span>
+      </div>
+      <div id="hearts" aria-label="hearts">
+        <span>♥</span><span>♥</span><span>♥</span>
+      </div>
+      <div id="comboChip">
+        <span class="x">×</span><b id="combo">0</b><span class="k" id="comboK">콤보</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="scene">
+    <div id="slipWrap">
+      <div id="rail"></div>
+      <div class="slip" id="slip">
+        <div class="clip"></div>
+        <div class="slipHead"><span id="slipNo">#000</span><span id="slipTime">09:00</span></div>
+        <div class="slipIcon" id="slipIcon">☕</div>
+        <div class="slipName" id="slipName">아메리카노</div>
+        <div class="slipNote" id="slipNote"></div>
+        <div class="gauge" id="gauge"><i id="gaugeFill"></i></div>
+      </div>
+    </div>
+    <div id="floor">
+      <div id="cat"><img id="catImg" src="cat-normal.png" alt=""></div>
+      <div id="cust"></div>
+    </div>
+    <div id="fx">
+      <div id="toastWrap"><div id="toast"></div></div>
+    </div>
+  </main>
+
+  <footer id="pad">
+    <div id="padTop">
+      <span>ALBA CAT · POS-1</span>
+      <span id="leds"><i class="on"></i><i class="on"></i><i></i></span>
+      <span id="shiftLabel">SHIFT 1</span>
+    </div>
+    <div id="keys">
+      <button class="key" data-item="americano"><span class="ico">☕</span><span class="nm">아메리카노</span></button>
+      <button class="key" data-item="croissant"><span class="ico">🥐</span><span class="nm">크로아상</span></button>
+      <button class="key" data-item="latte"><span class="ico">🧋</span><span class="nm">아이스라떼</span></button>
+    </div>
+    <button id="passBtn"><span class="ico">🗑️</span><span class="nm">치우기 / 달래기</span></button>
+    <div class="pad-note" id="padNote">전표를 보고 손님에게 서빙하세요</div>
+  </footer>
+
+  <!-- ========== start ========== -->
+  <div class="overlay" id="start">
+    <div class="shopCard">
+      <div class="cord l"></div><div class="cord r"></div>
+      <div class="kicker">DaruLab · ALBA CAT</div>
+      <div class="cardTitle">알바캣</div>
+      <div class="cardSub" id="startSub">오늘도 한 잔, 파이팅! ☕</div>
+      <div class="heroRow">
+        <img id="heroCat" src="cat-happy.png" alt="">
+      </div>
+      <div class="bestRow">
+        <div><span id="bestWLabel">최고 시급</span><b id="bestWv">—</b></div>
+        <div><span id="bestCLabel">최고 콤보</span><b id="bestCv">—</b></div>
+      </div>
+      <button id="startBtn">출근하기</button>
+      <button id="introBtn2">▶ INTRO</button>
+      <div class="howto">
+        <ul id="howtoList">
+          <li><span class="e">🧾</span><span>전표에 뜬 주문을 보고 아래 버튼으로 서빙</span></li>
+          <li><span class="e">🔥</span><span>🔥💣🗑️ 는 서빙 금지! <b>치우기</b>로 넘기기</span></li>
+          <li><span class="e">♥</span><span>하트 3개 — 실수하면 하나씩 줄어요</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== intro ========== -->
+  <div class="overlay hidden" id="intro">
+    <button id="skipBtn">SKIP ▶</button>
+    <div id="panelWrap">
+      <div id="panelShot">
+        <span class="stamp" id="panelStamp">07:00</span>
+        <img id="panelImg" src="intro-1.jpg" alt="">
+      </div>
+      <div id="panelCap"></div>
+      <div id="panelDots"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <!-- ========== band card ========== -->
+  <div class="overlay hidden" id="bandCard">
+    <div class="cardWrap">
+      <div class="bandPaper">
+        <div class="bandClock" id="bandClock">09:00 – 11:00</div>
+        <h2 id="bandTitle">오전 오픈</h2>
+        <img class="bandCat" src="cat-happy.png" alt="">
+        <p id="bandCheer">첫 손님, 첫 잔. 오늘 하루 잘 풀릴 거예요!</p>
+        <div class="bandDots" id="bandDots"><i></i><i></i><i></i><i></i></div>
+        <div class="bandTip" id="bandTip">잠깐 숨 고르는 시간 · 탭하면 바로 시작</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== result ========== -->
+  <div class="overlay hidden" id="result">
+    <div id="resultInner">
+      <div id="receipt">
+        <div class="rcBrand">알바캣</div>
+        <div class="rcShop">DaruLab · Today's pay slip</div>
+        <div class="rcDate" id="rcDate">2026-12-11 14:03</div>
+        <div class="rcDash"></div>
+        <div class="rcRow"><span id="rcShiftK">근무</span><b id="rcShift">09:00 – 11:00</b></div>
+        <div class="rcRow"><span id="rcServeK">서빙</span><b id="rcServe">0잔</b></div>
+        <div class="rcRow"><span id="rcMissK">실수</span><b id="rcMiss">0회</b></div>
+        <div class="rcRow"><span id="rcComboK">최고 콤보</span><b id="rcCombo">×0</b></div>
+        <div class="rcDash"></div>
+        <div class="rcRow"><span id="rcWageK">시급</span><b id="rcWage">₩10,320</b></div>
+        <div class="rcRow"><span id="rcTipK">팁</span><b id="rcTip">₩0</b></div>
+        <div class="rcDash"></div>
+        <div class="rcTotal"><span id="rcTotalK">오늘의 정산</span><b id="rcTotal">₩0</b></div>
+        <div id="rcBest">최고 기록 ₩0</div>
+        <p id="rcCheer"></p>
+        <div class="rcBarcode"></div>
+        <div class="rcFoot">DaruLab · ALBA CAT</div>
+      </div>
+      <div id="resultBtns">
+        <button id="shareBtn" type="button">
+          <span class="ico">📸</span>
+          <span id="shareLbl">영수증 자랑하기</span>
+          <span class="sub" id="shareSub">친구에게 보내기</span>
+          <span id="shareNew" hidden>NEW!</span>
+        </button>
+        <button id="retryBtn" type="button">
+          <span class="ico">🔄</span>
+          <span id="retryLbl">한 판 더</span>
+        </button>
+      </div>
+      <div id="resultFoot">
+        <button id="saveBtn" type="button">이미지 저장</button>
+        <span class="sep"></span>
+        <a id="bragLink" href="prompt:알바캣에서 오늘 알바했어! 내 시급 영수증 봐줘 🐱">다루에게 자랑하기</a>
+      </div>
+      <a id="rcDownload" download="alba-cat-receipt.png" style="display:none" aria-hidden="true"></a>
+      <div id="resToast"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= storage ================= */
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  };
+
+  var K_LANG = 'albacat.lang', K_SOUND = 'albacat.sound', K_BESTW = 'albacat.bestWage',
+      K_BESTC = 'albacat.bestCombo', K_PLAYS = 'albacat.plays', K_SEEN = 'albacat.seenIntro';
+
+  var lang = store.get(K_LANG) === 'en' ? 'en' : 'ko';
+  var muted = store.get(K_SOUND) === '0';
+  var bestWage = parseInt(store.get(K_BESTW) || '0', 10) || 0;
+  var bestComboRec = parseInt(store.get(K_BESTC) || '0', 10) || 0;
+  var plays = parseInt(store.get(K_PLAYS) || '0', 10) || 0;
+
+  /* ================= data ================= */
+  var BASE_WAGE = 10320;
+  var MAX_HEARTS = 3;
+
+  var ITEMS = [
+    { id: 'americano', icon: '☕', ko: '아메리카노', en: 'Americano' },
+    { id: 'croissant', icon: '🥐', ko: '크로아상', en: 'Croissant' },
+    { id: 'latte', icon: '🧋', ko: '아이스라떼', en: 'Iced Latte' }
+  ];
+
+  var TRAPS = [
+    { icon: '🔥', ko: '탄 원두', en: 'Burnt beans' },
+    { icon: '💣', ko: '손님 클레임', en: 'Complaint' },
+    { icon: '🗑️', ko: '음식물 쓰레기', en: 'Food waste' }
+  ];
+
+  var BANDS = [
+    { id: 'open', ko: '오전 오픈', en: 'Morning Open', from: '09:00', to: '11:00',
+      ms: 3300, ramp: 90, min: 2350, count: 8, trap: 0.12,
+      cheerKo: '첫 손님, 첫 잔. 오늘 하루 잘 풀릴 거예요!',
+      cheerEn: 'First cup of the day — it’s going to be a good one!' },
+    { id: 'lunch', ko: '점심 러시', en: 'Lunch Rush', from: '11:30', to: '13:30',
+      ms: 2650, ramp: 95, min: 1900, count: 8, trap: 0.20,
+      cheerKo: '숨 크게 한 번 쉬고, 우리 같이 달려요!',
+      cheerEn: 'One deep breath — lunch rush, let’s run!' },
+    { id: 'slump', ko: '오후 슬럼프', en: 'Afternoon Slump', from: '14:00', to: '16:00',
+      ms: 2250, ramp: 85, min: 1650, count: 7, trap: 0.26,
+      cheerKo: '졸려도 괜찮아요. 커피 향이 우리를 깨워줄 거예요.',
+      cheerEn: 'Sleepy’s okay — the coffee smell will wake us up.' },
+    { id: 'happy', ko: '마감 해피아워', en: 'Closing Happy Hour', from: '17:00', to: '19:00',
+      ms: 1950, ramp: 70, min: 1150, count: 999, trap: 0.30, tipX: 2,
+      cheerKo: '마지막 스퍼트! 곧 퇴근이에요, 힘내요!',
+      cheerEn: 'Final sprint — home is close. You’ve got this!' }
+  ];
+
+  var MILESTONES = {
+    3: { ko: '좋아요, 그 리듬이에요!', en: 'Nice — that’s the rhythm!' },
+    5: { ko: '다섯 잔 연속! 손님이 웃고 있어요 😸', en: 'Five in a row! The customers are smiling 😸' },
+    8: { ko: '이 속도면 사장님이 깜짝 놀라겠어요!', en: 'At this pace the boss will be amazed!' },
+    12: { ko: '당신의 오늘이 제일 반짝여요 ✨', en: 'Your day is the brightest one today ✨' },
+    16: { ko: '잠깐, 혹시 프로 바리스타예요?', en: 'Wait — are you a pro barista?' },
+    20: { ko: '오늘도 정말 고생 많아요. 정말 멋져요!', en: 'You’re working so hard today. Truly great!' },
+    25: { ko: '손님들이 다 당신 편이에요. 최고예요!', en: 'Every customer is on your side. Amazing!' },
+    30: { ko: '여기까지 오다니... 오늘의 주인공이에요!', en: 'You made it this far — today belongs to you!' }
+  };
+
+  var CHEER_TOP = [
+    { ko: '사장님이 오늘 월급 인상 고민 중이래요. 최고였어요!', en: 'The boss is thinking about a raise. You were the best!' },
+    { ko: '이 정도면 오늘 카페 최고의 하루였어요 ✨', en: 'That might be this cafe’s best day ever ✨' },
+    { ko: '이 속도, 이 손놀림... 오늘 당신이 제일 반짝였어요.', en: 'That speed, those paws — you shone the brightest today.' }
+  ];
+  var CHEER_MID = [
+    { ko: '오늘도 정말 고생 많았어요. 따뜻한 한 잔은 당신 몫이에요!', en: 'You worked so hard today. The warm cup is yours!' },
+    { ko: '손님들 다 웃으면서 나갔어요. 잘했어요!', en: 'Every customer left smiling. Well done!' },
+    { ko: '조금만 더 힘내요, 곧 퇴근! 내일도 같이 해요.', en: 'Just a bit more — home soon. Same time tomorrow?' }
+  ];
+  var CHEER_LOW = [
+    { ko: '그래도 잘했어요. 첫 잔부터 다시, 우리 천천히 가요!', en: 'You did fine. From the first cup again — no hurry!' },
+    { ko: '오늘은 여기까지! 내일의 나에게 맡기고 푹 쉬어요.', en: 'That’s enough for today. Rest up — tomorrow-you takes over.' },
+    { ko: '괜찮아요, 알바는 원래 이런 거예요. 내일 또 웃어요!', en: 'It’s fine — that’s shift work. Smile again tomorrow!' }
+  ];
+
+  var STR = {
+    ko: {
+      wage: '시급', combo: '콤보', tip: '팁',
+      bandOpen: '오전 오픈', startBtn: '출근하기', introBtn: '▶ 인트로 보기',
+      bestW: '최고 시급', bestC: '최고 콤보', startSub: '오늘도 한 잔, 파이팅! ☕',
+      howto1: '전표에 뜬 주문을 보고 아래 버튼으로 서빙',
+      howto2: '🔥 💣 🗑️ 는 서빙 금지! 치우기로 넘기기',
+      howto3: '하트 3개 — 실수하면 하나씩 줄어요',
+      padNote: '전표를 보고 손님에게 서빙하세요',
+      passKey: '치우기 / 달래기',
+      trapNote: '이건 내보내면 안 돼요!',
+      skip: 'SKIP ▶',
+      cardTip: '잠깐 숨 고르는 시간 · 탭하면 바로 시작',
+      retry: '한 판 더', brag: '다루에게 자랑하기',
+      share: '영수증 자랑하기', shareSub: '친구에게 보내기',
+      shareSave: '이미지 저장',
+      shareReady: '영수증 이미지가 준비됐어요!\n친구에게 보내 보세요 🐱',
+      shareTitle: '알바캣 영수증',
+      shareFail: '영수증 이미지를 만들지 못했어요.\n잠시 뒤 다시 시도해 주세요.',
+      rcSub: '오늘의 급여명세서',
+      rcShift: '근무', rcServe: '서빙', rcMiss: '실수', rcCombo: '최고 콤보',
+      rcWage: '시급', rcTip: '팁', rcTotal: '오늘의 정산',
+      newBest: '최고 기록 ₩{n} · NEW!', bestRec: '최고 기록 ₩{n}',
+      served: '{n}잔', times: '{n}회',
+      missTimeout: '앗, 손님이 기다리다 갔어요.',
+      missWrong: '주문과 다른 잔이 나갔어요!',
+      missTrap: '이건 내보내면 안 되는 건데!',
+      missPass: '손님을 그냥 보내버렸어요.',
+      passOk: '잘 치웠어요!',
+      more: '아직도 달리고 있어요. 최고예요!',
+      intro: [
+        { cap: '아침 7시. 앞치마 챙겨, 오늘도 출근!', stamp: '07:00' },
+        { cap: '문을 열고, 첫 불을 켜요.', stamp: '08:40' },
+        { cap: '와... 오늘은 줄이 섰어요.', stamp: '09:00' },
+        { cap: '좋아, 오늘도 파이팅! 🐱', stamp: '09:02' }
+      ]
+    },
+    en: {
+      wage: 'WAGE', combo: 'COMBO', tip: 'TIPS',
+      bandOpen: 'Morning Open', startBtn: 'Clock In', introBtn: '▶ WATCH INTRO',
+      bestW: 'Best wage', bestC: 'Best combo', startSub: 'One more cup — you got this! ☕',
+      howto1: 'Read the order slip, then tap the right button',
+      howto2: '🔥 💣 🗑️ are never served — clear them instead',
+      howto3: '3 hearts — every mistake costs one',
+      padNote: 'Read the slip, serve the customer',
+      passKey: 'Clear / Calm down',
+      trapNote: 'This one must not go out!',
+      skip: 'SKIP ▶',
+      cardTip: 'A short breather · tap to start now',
+      retry: 'Work another shift', brag: 'Tell Daru about it',
+      share: 'Share my slip', shareSub: 'Send to a friend',
+      shareSave: 'Save image',
+      shareReady: 'Your receipt image is ready!\nSend it to a friend 🐱',
+      shareTitle: 'Alba Cat receipt',
+      shareFail: 'Could not build the receipt image.\nPlease try again in a moment.',
+      rcSub: "Today's pay slip",
+      rcShift: 'Shift', rcServe: 'Served', rcMiss: 'Mistakes', rcCombo: 'Best combo',
+      rcWage: 'Wage', rcTip: 'Tips', rcTotal: "Today's total",
+      newBest: 'Best record ₩{n} · NEW!', bestRec: 'Best record ₩{n}',
+      served: '{n} cups', times: '{n}',
+      missTimeout: 'Oops — the customer gave up waiting.',
+      missWrong: 'Wrong order went out!',
+      missTrap: 'That one should never leave the counter!',
+      missPass: 'You waved a real customer away.',
+      passOk: 'Nicely cleared!',
+      more: 'Still going. You’re the best!',
+      intro: [
+        { cap: '7 a.m. Apron on — off to work!', stamp: '07:00' },
+        { cap: 'Lights on, sign flipped.', stamp: '08:40' },
+        { cap: 'Whoa... there is a line today.', stamp: '09:00' },
+        { cap: 'Okay. Let us do this! 🐱', stamp: '09:02' }
+      ]
+    }
+  };
+
+  var CUSTOMERS = [
+    { fur: '#B98750', fur2: '#9E6F3D', coat: '#3E6080', scarf: '#E7C46B', ears: 'cat' },
+    { fur: '#DCCDBA', fur2: '#C2AF97', coat: '#A85E45', scarf: '#7E9AAE', ears: 'rabbit' },
+    { fur: '#7D6E60', fur2: '#655749', coat: '#4E7358', scarf: '#D9A05B', ears: 'bear' },
+    { fur: '#C79A6B', fur2: '#AC7F52', coat: '#7C5E8C', scarf: '#E3CE8A', ears: 'cat' },
+    { fur: '#A8988A', fur2: '#8E7C6C', coat: '#3F7A78', scarf: '#E0A9A0', ears: 'dog' }
+  ];
+
+  /* ================= helpers ================= */
+  function $(id) { return document.getElementById(id); }
+  function t(key) { return (STR[lang] && STR[lang][key] !== undefined) ? STR[lang][key] : (STR.ko[key] || key); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  /* ================= elements ================= */
+  var stageEl = $('stage'), bodyEl = document.body;
+  var slipEl = $('slip'), slipNo = $('slipNo'), slipTime = $('slipTime'),
+      slipIcon = $('slipIcon'), slipName = $('slipName'), slipNote = $('slipNote'),
+      gaugeEl = $('gauge'), gaugeFill = $('gaugeFill');
+  var catImg = $('catImg'), custEl = $('cust'), fxEl = $('fx'), toastEl = $('toast');
+  var wageEl = $('wage'), tipEl = $('tipVal'), comboEl = $('combo'), comboChip = $('comboChip');
+  var heartsEl = $('hearts'), bandNameEl = $('bandName'), clockEl = $('clock');
+  var bandChipEl = $('bandChip'), padNote = $('padNote'), shiftLabel = $('shiftLabel');
+  var langBtn = $('langBtn'), soundBtn = $('soundBtn');
+
+  /* ================= state ================= */
+  var state = 'ready';           // ready | intro | play | card | over
+  var bandIdx = 0, bandServed = 0, orderNo = 0;
+  var hearts = MAX_HEARTS, combo = 0, runBestCombo = 0;
+  var wage = BASE_WAGE, tipTotal = 0, servedCount = 0, mistakeCount = 0;
+  var order = null, lastTrap = false, lastItem = '', lastRun = null;
+  var rafId = null, spawnTimer = null, gapTimer = null, cardTimer = null, happyTimer = null;
+  var catMode = 'normal', custVariant = 0;
+
+  /* ================= sound ================= */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var actx = null;
+  function initAudio() {
+    if (!AC) return;
+    if (!actx) { try { actx = new AC(); } catch (e) { actx = null; } }
+    if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!actx || muted) return;
+    try {
+      var t0 = actx.currentTime + (delay || 0);
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  var sfx = {
+    serve: function () { tone(680, 0.1, 'triangle', 0.1); tone(1020, 0.12, 'triangle', 0.08, 0.055); },
+    serveBig: function () { tone(680, 0.1, 'triangle', 0.1); tone(1020, 0.1, 'triangle', 0.09, 0.055); tone(1360, 0.16, 'triangle', 0.08, 0.11); },
+    clear: function () { tone(420, 0.09, 'square', 0.05); tone(300, 0.12, 'sine', 0.07, 0.05); },
+    bad: function () { tone(190, 0.16, 'sawtooth', 0.09); tone(120, 0.24, 'sawtooth', 0.07, 0.07); },
+    card: function () { tone(523, 0.14, 'sine', 0.09); tone(659, 0.14, 'sine', 0.09, 0.1); tone(784, 0.22, 'sine', 0.085, 0.2); },
+    over: function () { tone(392, 0.2, 'sine', 0.1); tone(311, 0.22, 'sine', 0.1, 0.16); tone(247, 0.4, 'sine', 0.09, 0.34); },
+    tap: function () { tone(880, 0.05, 'sine', 0.04); },
+    print: function () { tone(150, 0.06, 'square', 0.05); tone(160, 0.06, 'square', 0.04, 0.09); },
+    shutter: function () { tone(1700, 0.03, 'square', 0.05); tone(900, 0.05, 'square', 0.06, 0.035); tone(1800, 0.04, 'square', 0.035, 0.09); }
+  };
+
+  /* ================= i18n ================= */
+  function applyLang() {
+    document.documentElement.lang = lang;
+    langBtn.textContent = lang === 'ko' ? 'EN' : 'KO';
+    $('wageK').textContent = t('wage');
+    $('comboK').textContent = t('combo');
+    $('startBtn').textContent = t('startBtn');
+    $('introBtn2').textContent = t('introBtn');
+    $('startSub').textContent = t('startSub');
+    $('passBtn').querySelector('.nm').textContent = t('passKey');
+    padNote.textContent = t('padNote');
+    $('retryLbl').textContent = t('retry');
+    $('shareLbl').textContent = t('share');
+    $('shareSub').textContent = t('shareSub');
+    $('saveBtn').textContent = t('shareSave');
+    $('bragLink').textContent = t('brag');
+    $('bandTip').textContent = t('cardTip');
+    $('skipBtn').textContent = t('skip');
+    $('rcShiftK').textContent = t('rcShift');
+    $('rcServeK').textContent = t('rcServe');
+    $('rcMissK').textContent = t('rcMiss');
+    $('rcComboK').textContent = t('rcCombo');
+    $('rcWageK').textContent = t('rcWage');
+    $('rcTipK').textContent = t('rcTip');
+    $('rcTotalK').textContent = t('rcTotal');
+    var how = document.querySelectorAll('#howtoList li span:last-child');
+    if (how[0]) how[0].textContent = t('howto1');
+    if (how[1]) { how[1].textContent = t('howto2'); }
+    if (how[2]) how[2].textContent = t('howto3');
+    updateStartCard();
+    bodyEl.setAttribute('data-lang', lang);
+    // buttons labels
+    var keys = document.querySelectorAll('.key');
+    for (var i = 0; i < keys.length; i++) {
+      var id = keys[i].getAttribute('data-item');
+      for (var j = 0; j < ITEMS.length; j++) {
+        if (ITEMS[j].id === id) keys[i].querySelector('.nm').textContent = ITEMS[j][lang];
+      }
+    }
+    // live slip
+    if (order) renderSlipText();
+    // band chip
+    bandNameEl.textContent = BANDS[bandIdx][lang];
+    // intro caption refresh
+    if (introActive) { $('panelCap').textContent = t('intro')[introIdx].cap; $('panelStamp').textContent = t('intro')[introIdx].stamp; }
+    if (state === 'over') fillReceipt();
+  }
+
+  /* ================= rendering ================= */
+  function renderStats() {
+    wageEl.textContent = fmt(wage);
+    tipEl.textContent = '+₩' + fmt(tipTotal);
+    comboEl.textContent = combo;
+    comboChip.classList.toggle('on', combo >= 3);
+  }
+
+  function renderHearts() {
+    var hs = heartsEl.querySelectorAll('span');
+    for (var i = 0; i < hs.length; i++) {
+      hs[i].classList.toggle('lost', i >= hearts);
+    }
+  }
+
+  function heartHit() {
+    var hs = heartsEl.querySelectorAll('span');
+    var idx = clamp(hearts, 0, MAX_HEARTS - 1);
+    var el = hs[idx];
+    if (!el) return;
+    el.classList.add('hit');
+    setTimeout(function () { el.classList.remove('hit'); }, 460);
+  }
+
+  function setCat(mode) {
+    if (mode === catMode) return;
+    catMode = mode;
+    catImg.src = 'cat-' + mode + '.png';
+  }
+  function catForOrder() {
+    if (!order) return 'normal';
+    var p = (order.dur - (performance.now() - order.t0)) / order.dur;
+    return p < 0.36 ? 'rush' : 'normal';
+  }
+  var happyUntil = 0;
+  function happyPulse(ms) {
+    happyUntil = performance.now() + (ms || 900);
+    setCat('happy');
+    catImg.classList.remove('bounce');
+    void catImg.offsetWidth;
+    catImg.classList.add('bounce');
+    clearTimeout(happyTimer);
+    happyTimer = setTimeout(function () { setCat(catForOrder()); }, ms || 900);
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('show');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+  }
+
+  function floater(text, neg) {
+    var el = document.createElement('div');
+    el.className = 'float' + (neg ? ' neg' : '');
+    el.textContent = text;
+    el.style.left = '50%';
+    el.style.top = '330px';
+    fxEl.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+  }
+
+  function sparks(n) {
+    var glyphs = ['✨', '☕', '💛', '🌟'];
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('div');
+      s.className = 'spark';
+      s.textContent = pick(glyphs);
+      s.style.left = (34 + Math.random() * 32) + '%';
+      s.style.top = (44 + Math.random() * 18) + '%';
+      s.style.setProperty('--dx', (Math.random() * 120 - 60).toFixed(0) + 'px');
+      s.style.setProperty('--dy', (-40 - Math.random() * 70).toFixed(0) + 'px');
+      fxEl.appendChild(s);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 850); })(s);
+    }
+  }
+
+  /* ================= customers ================= */
+  function customerSVG(c) {
+    var ears;
+    if (c.ears === 'cat') {
+      ears = '<path d="M36 50 L41 22 L58 40 Z" fill="' + c.fur + '"/>' +
+             '<path d="M84 50 L79 22 L62 40 Z" fill="' + c.fur + '"/>' +
+             '<path d="M43 44 L46 30 L54 39 Z" fill="' + c.fur2 + '"/>' +
+             '<path d="M77 44 L74 30 L66 39 Z" fill="' + c.fur2 + '"/>';
+    } else if (c.ears === 'dog') {
+      ears = '<ellipse cx="35" cy="42" rx="11" ry="16" fill="' + c.fur2 + '" transform="rotate(-18 35 42)"/>' +
+             '<ellipse cx="85" cy="42" rx="11" ry="16" fill="' + c.fur2 + '" transform="rotate(18 85 42)"/>';
+    } else if (c.ears === 'bear') {
+      ears = '<circle cx="38" cy="39" r="12" fill="' + c.fur + '"/><circle cx="38" cy="39" r="6" fill="' + c.fur2 + '"/>' +
+             '<circle cx="82" cy="39" r="12" fill="' + c.fur + '"/><circle cx="82" cy="39" r="6" fill="' + c.fur2 + '"/>';
+    } else {
+      ears = '<ellipse cx="46" cy="28" rx="8" ry="23" fill="' + c.fur + '" transform="rotate(-7 46 28)"/>' +
+             '<ellipse cx="46" cy="28" rx="4" ry="16" fill="' + c.fur2 + '" transform="rotate(-7 46 28)"/>' +
+             '<ellipse cx="74" cy="28" rx="8" ry="23" fill="' + c.fur + '" transform="rotate(7 74 28)"/>' +
+             '<ellipse cx="74" cy="28" rx="4" ry="16" fill="' + c.fur2 + '" transform="rotate(7 74 28)"/>';
+    }
+    var body =
+      '<path d="M11 184 L11 150 C11 128 23 113 42 107 L78 107 C97 113 109 128 109 150 L109 184 Z" fill="' + c.coat + '"/>' +
+      '<path d="M11 184 L11 152 C11 134 16 122 25 116 L33 121 L33 184 Z" fill="rgba(0,0,0,.17)"/>' +
+      '<path d="M109 184 L109 152 C109 134 104 122 95 116 L87 121 L87 184 Z" fill="rgba(255,255,255,.11)"/>' +
+      '<path d="M60 112 L60 184" stroke="rgba(0,0,0,.09)" stroke-width="2"/>';
+    var scarf =
+      '<path d="M43 88 Q60 102 77 88 L80 106 Q60 120 40 106 Z" fill="' + c.scarf + '"/>' +
+      '<path d="M43 88 Q60 102 77 88 L78 94 Q60 108 42 94 Z" fill="rgba(0,0,0,.10)"/>';
+    var head =
+      '<ellipse cx="60" cy="58" rx="26" ry="25" fill="' + c.fur + '" stroke="rgba(74,50,30,.30)" stroke-width="2"/>' +
+      '<ellipse cx="49" cy="46" rx="9" ry="6" fill="rgba(255,255,255,.20)" transform="rotate(-22 49 46)"/>';
+    return '<svg viewBox="0 0 120 184" xmlns="http://www.w3.org/2000/svg">' +
+      '<g class="body-bob">' + body + ears + head + scarf + '</g></svg>';
+  }
+
+  function newCustomer() {
+    var v = Math.floor(Math.random() * CUSTOMERS.length);
+    if (v === custVariant) v = (v + 1) % CUSTOMERS.length;
+    custVariant = v;
+    custEl.innerHTML = customerSVG(CUSTOMERS[v]);
+    custEl.classList.remove('enter');
+    void custEl.offsetWidth;
+    custEl.classList.add('enter');
+  }
+
+  /* ================= slip ================= */
+  function miniClock() {
+    var mins = 9 * 60 + orderNo * 2;
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function renderSlipText() {
+    if (!order) return;
+    if (order.kind === 'trap') {
+      slipIcon.textContent = order.ref.icon;
+      slipName.textContent = order.ref[lang];
+      slipNote.textContent = t('trapNote');
+    } else {
+      slipIcon.textContent = order.ref.icon;
+      slipName.textContent = order.ref[lang];
+      slipNote.textContent = '';
+    }
+  }
+
+  function renderSlip() {
+    slipEl.classList.remove('in', 'settled', 'trap');
+    void slipEl.offsetWidth;
+    if (order.kind === 'trap') slipEl.classList.add('trap');
+    slipNo.textContent = '#' + ('00' + orderNo).slice(-3);
+    slipTime.textContent = miniClock();
+    renderSlipText();
+    gaugeEl.className = 'gauge';
+    gaugeFill.style.width = '100%';
+    slipEl.classList.add('in');
+    spawnTimer = setTimeout(function () { slipEl.classList.add('settled'); }, 380);
+  }
+
+  function hideSlip() {
+    slipEl.classList.remove('settled');
+  }
+
+  function setGauge(p) {
+    gaugeFill.style.width = (clamp(p, 0, 1) * 100).toFixed(1) + '%';
+    gaugeEl.className = 'gauge' + (p < 0.2 ? ' crit' : (p < 0.45 ? ' warn' : ''));
+  }
+
+  /* ================= game flow ================= */
+  function resetRun() {
+    bandIdx = 0; bandServed = 0; orderNo = 0;
+    hearts = MAX_HEARTS; combo = 0; runBestCombo = 0;
+    wage = BASE_WAGE; tipTotal = 0; servedCount = 0; mistakeCount = 0;
+    order = null; lastTrap = false; lastItem = '';
+    clearTimeout(spawnTimer); clearTimeout(gapTimer); clearTimeout(cardTimer); clearTimeout(happyTimer);
+    renderStats(); renderHearts(); setCat('normal');
+    bandNameEl.textContent = BANDS[0][lang];
+    clockEl.textContent = BANDS[0].from;
+    shiftLabel.textContent = 'SHIFT 1';
+  }
+
+  function beginBand(idx) {
+    if (idx < 0 || idx >= BANDS.length) return;
+    bandIdx = idx; bandServed = 0;
+    bandNameEl.textContent = BANDS[idx][lang];
+    clockEl.textContent = BANDS[idx].from;
+    shiftLabel.textContent = 'SHIFT ' + (idx + 1);
+    showBandCard();
+  }
+
+  function showBandCard() {
+    state = 'card';
+    order = null;
+    var b = BANDS[bandIdx];
+    $('bandTitle').textContent = b[lang];
+    $('bandClock').textContent = b.from + ' – ' + b.to;
+    $('bandCheer').textContent = lang === 'ko' ? b.cheerKo : b.cheerEn;
+    var dots = $('bandDots').querySelectorAll('i');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].className = i < bandIdx ? 'done' : (i === bandIdx ? 'cur' : '');
+    }
+    setCat('happy');
+    var card = $('bandCard');
+    card.classList.remove('hidden', 'fadeout');
+    sfx.card();
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(hideBandCard, 2500);
+  }
+
+  function hideBandCard() {
+    clearTimeout(cardTimer);
+    var card = $('bandCard');
+    if (card.classList.contains('hidden')) return;
+    card.classList.add('fadeout');
+    setTimeout(function () { card.classList.add('hidden'); card.classList.remove('fadeout'); }, 200);
+    if (state !== 'card') return;
+    state = 'play';
+    setCat('normal');
+    spawnAfter(320);
+  }
+
+  function spawnAfter(ms) {
+    clearTimeout(gapTimer);
+    gapTimer = setTimeout(spawnOrder, ms);
+  }
+
+  function currentDur() {
+    var b = BANDS[bandIdx];
+    return Math.max(b.min, b.ms - bandServed * b.ramp);
+  }
+
+  function spawnOrder() {
+    if (state !== 'play') return;
+    var b = BANDS[bandIdx];
+    var isTrap = Math.random() < b.trap;
+    if (bandServed === 0) isTrap = false;
+    if (isTrap && lastTrap) isTrap = false;
+    var ref, kind;
+    if (isTrap) {
+      kind = 'trap';
+      ref = pick(TRAPS);
+    } else {
+      kind = 'item';
+      var tries = 0;
+      do { ref = pick(ITEMS); tries++; } while (ref.id === lastItem && tries < 6);
+      lastItem = ref.id;
+    }
+    lastTrap = isTrap;
+    orderNo++;
+    order = { kind: kind, ref: ref, t0: performance.now(), dur: currentDur() };
+    newCustomer();
+    renderSlip();
+    setGauge(1);
+    setCat('normal');
+  }
+
+  function clearOrder() {
+    order = null;
+    hideSlip();
+  }
+
+  function tapServe(itemId, btn) {
+    if (state !== 'play' || !order) return;
+    initAudio();
+    if (btn) {
+      btn.classList.add('press');
+      setTimeout(function () { if (btn) btn.classList.remove('press'); }, 90);
+    }
+    if (order.kind === 'trap') { mistake('trap', btn || null); return; }
+    if (order.ref.id === itemId) {
+      success(false);
+    } else {
+      mistake('wrong', btn || null);
+    }
+  }
+
+  function tapPass(btn) {
+    if (state !== 'play' || !order) return;
+    initAudio();
+    if (btn) {
+      btn.classList.add('press');
+      setTimeout(function () { if (btn) btn.classList.remove('press'); }, 100);
+    }
+    if (order.kind === 'trap') success(true);
+    else mistake('pass', btn);
+  }
+
+  function success(isPass) {
+    var b = BANDS[bandIdx];
+    combo++;
+    if (combo > runBestCombo) runBestCombo = combo;
+    var gain, tip, label;
+    if (isPass) {
+      gain = 60;
+      tip = 20 * (b.tipX || 1);
+      label = '+' + '₩' + fmt(gain);
+      sfx.clear();
+      toast(t('passOk'));
+    } else {
+      var mult = Math.min(combo, 10);
+      gain = 100 + mult * 22;
+      tip = Math.round((40 + mult * 9) * (b.tipX || 1));
+      label = '+₩' + fmt(gain);
+      if (combo >= 5 && combo % 5 === 0) sfx.serveBig(); else sfx.serve();
+    }
+    wage += gain;
+    tipTotal += tip;
+    servedCount++;
+    bandServed++;
+    floater(label, false);
+    if (!isPass && combo >= 5 && combo % 5 === 0) { sparks(4); happyPulse(700); }
+    renderStats();
+    checkMilestone();
+    clearOrder();
+
+    if (bandServed >= b.count && bandIdx < BANDS.length - 1) {
+      state = 'card';
+      var nextBand = bandIdx + 1;
+      setTimeout(function () { beginBand(nextBand); }, 420);
+      return;
+    }
+    spawnAfter(190);
+  }
+
+  function checkMilestone() {
+    if (combo >= 30 && combo % 5 === 0) { toast(t('more')); return; }
+    if (MILESTONES[combo]) { toast(MILESTONES[combo][lang]); }
+  }
+
+  function mistake(kind, btn) {
+    mistakeCount++;
+    hearts = Math.max(0, hearts - 1);
+    combo = 0;
+    renderStats(); renderHearts();
+    heartHit();
+    sfx.bad();
+    if (btn) { btn.classList.add('bad'); setTimeout(function () { btn.classList.remove('bad'); }, 360); }
+    var msg = kind === 'trap' ? t('missTrap') :
+              kind === 'pass' ? t('missPass') :
+              kind === 'wrong' ? t('missWrong') : t('missTimeout');
+    toast(msg);
+    floater('♥ -1', true);
+    clearOrder();
+    if (hearts <= 0) { gameOver(); return; }
+    spawnAfter(900);
+  }
+
+  function timeUp() {
+    if (state !== 'play' || !order) return;
+    mistake('timeout');
+  }
+
+  /* ================= loop ================= */
+  function loop() {
+    rafId = requestAnimationFrame(loop);
+    if (state !== 'play' || !order) return;
+    var left = order.dur - (performance.now() - order.t0);
+    if (left <= 0) { setGauge(0); timeUp(); return; }
+    var p = left / order.dur;
+    setGauge(p);
+    if (performance.now() >= happyUntil) {
+      if (p < 0.36) setCat('rush'); else if (catMode === 'rush') setCat('normal');
+    }
+  }
+
+  /* ================= result ================= */
+  function gameOver() {
+    state = 'over';
+    order = null;
+    clearOrder();
+    sfx.over();
+    setCat('happy');
+
+    var total = wage + tipTotal;
+    var isNew = wage > bestWage;
+    if (isNew) { bestWage = wage; store.set(K_BESTW, bestWage); }
+    if (runBestCombo > bestComboRec) { bestComboRec = runBestCombo; store.set(K_BESTC, bestComboRec); }
+    plays++;
+    store.set(K_PLAYS, plays);
+
+    var pool = total >= 18000 ? CHEER_TOP : (total >= 13500 ? CHEER_MID : CHEER_LOW);
+    lastRun = {
+      wage: wage, tip: tipTotal, served: servedCount, mistakes: mistakeCount,
+      combo: runBestCombo, band: bandIdx, isNew: isNew, total: total,
+      cheer: pick(pool)
+    };
+    fillReceipt();
+
+    setTimeout(function () {
+      sfx.print();
+      $('result').classList.remove('hidden');
+      var rc = $('receipt');
+      rc.style.animation = 'none';
+      void rc.offsetWidth;
+      rc.style.animation = '';
+    }, 520);
+
+    updateStartCard();
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function fillReceipt() {
+    if (!lastRun) return;
+    if (!lastRun.when) lastRun.when = rcWhen();
+    lastRun.shiftText = BANDS[0].from + ' – ' + BANDS[lastRun.band].to;
+    $('rcDate').textContent = lastRun.when;
+    $('rcShift').textContent = lastRun.shiftText;
+    $('rcServe').textContent = t('served').replace('{n}', lastRun.served);
+    $('rcMiss').textContent = t('times').replace('{n}', lastRun.mistakes);
+    $('rcCombo').textContent = '×' + lastRun.combo;
+    $('rcWage').textContent = '₩' + fmt(lastRun.wage);
+    $('rcTip').textContent = '₩' + fmt(lastRun.tip);
+    $('rcTotal').textContent = '₩' + fmt(lastRun.total);
+    var bestEl = $('rcBest');
+    if (lastRun.isNew) {
+      bestEl.textContent = t('newBest').replace('{n}', fmt(lastRun.wage));
+      bestEl.classList.add('new');
+    } else {
+      bestEl.textContent = t('bestRec').replace('{n}', fmt(bestWage));
+      bestEl.classList.remove('new');
+    }
+    $('rcCheer').textContent = lastRun.cheer ? lastRun.cheer[lang] : '';
+
+    // share button: brighter when the record is broken
+    var shareBtn = $('shareBtn'), newBadge = $('shareNew');
+    if (lastRun.isNew) {
+      shareBtn.classList.add('hot');
+      newBadge.hidden = false;
+    } else {
+      shareBtn.classList.remove('hot');
+      newBadge.hidden = true;
+    }
+  }
+
+  function updateStartCard() {
+    $('bestWLabel').textContent = t('bestW');
+    $('bestCLabel').textContent = t('bestC');
+    $('bestWv').textContent = bestWage ? '₩' + fmt(bestWage) : '—';
+    $('bestCv').textContent = bestComboRec ? '×' + bestComboRec : '—';
+  }
+
+  /* ================= share: receipt image ================= */
+  var RC_W = 450, RC_H = 560, RC_SCALE = 2;
+  var F_JUA = "Jua, 'Apple SD Gothic Neo', 'Pretendard', sans-serif";
+  var F_MONO = "'JetBrains Mono', 'Barlow Condensed', monospace";
+  var F_SANS = "'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+
+  function rcRound(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+  function rcText(g, s, x, y, font, color, align) {
+    g.font = font; g.fillStyle = color; g.textAlign = align || 'left';
+    g.fillText(String(s), x, y);
+  }
+  function rcSpaced(g, s, x, y, font, color, sp) {
+    s = String(s);
+    g.font = font; g.fillStyle = color; g.textAlign = 'left';
+    var i, total = 0;
+    for (i = 0; i < s.length; i++) total += g.measureText(s[i]).width + sp;
+    total -= sp;
+    var cx = x - total / 2;
+    for (i = 0; i < s.length; i++) { g.fillText(s[i], cx, y); cx += g.measureText(s[i]).width + sp; }
+  }
+  function rcDash(g, y, x1, x2, color) {
+    g.save();
+    g.strokeStyle = color; g.lineWidth = 1; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke();
+    g.restore();
+  }
+  function rcWrap(g, text, maxW) {
+    var words = String(text || '').split(' ');
+    var lines = [], cur = '', i, test;
+    for (i = 0; i < words.length; i++) {
+      test = cur ? cur + ' ' + words[i] : words[i];
+      if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; }
+      else { cur = test; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function seededRand(seed) {
+    var s = Math.abs(Math.round(seed)) % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  function drawReceiptCanvas() {
+    if (!lastRun) return null;
+    var cv = document.createElement('canvas');
+    if (!cv || !cv.getContext) return null;
+    cv.width = RC_W * RC_SCALE; cv.height = RC_H * RC_SCALE;
+    var g = cv.getContext('2d');
+    if (!g) return null;
+    g.scale(RC_SCALE, RC_SCALE);
+
+    var ink = '#3A2A1E', ink2 = '#6B5442', line = '#D8C5A6', sage = '#3D6A4C', rose = '#B8493F';
+    var L = 46, R = RC_W - 46, CX = RC_W / 2;
+    var cheer = lastRun.cheer ? (lastRun.cheer[lang] || lastRun.cheer.ko) : '';
+
+    // backdrop
+    var bg = g.createLinearGradient(0, 0, 0, RC_H);
+    bg.addColorStop(0, '#3A2414'); bg.addColorStop(1, '#1E1209');
+    g.fillStyle = bg; g.fillRect(0, 0, RC_W, RC_H);
+
+    // paper with shadow
+    var PX = 15, PY = 13, PW = RC_W - 30, PH = RC_H - 27, PB = PY + PH;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 7;
+    g.fillStyle = '#FFFCF3';
+    rcRound(g, PX, PY, PW, PH, 3); g.fill();
+    g.restore();
+
+    // torn perforation along the bottom edge
+    g.save(); g.fillStyle = '#221509';
+    for (var sx = PX + 5; sx < PX + PW; sx += 10.5) {
+      g.beginPath(); g.arc(sx, PB + 1.5, 5, Math.PI, Math.PI * 2); g.fill();
+    }
+    g.restore();
+
+    // header
+    rcSpaced(g, 'DaruLab · ALBA CAT', CX, 44, '8px ' + F_MONO, ink2, 2.2);
+    rcDash(g, 54, L, R, line);
+    rcText(g, '알바캣', CX, 92, '34px ' + F_JUA, ink, 'center');
+    rcText(g, t('rcSub'), CX, 109, '10px ' + F_MONO, ink2, 'center');
+    rcText(g, lastRun.when || rcWhen(), CX, 124, '9.5px ' + F_MONO, ink2, 'center');
+    rcDash(g, 134, L, R, line);
+
+    // rows
+    function row(y, k, v, big) {
+      rcText(g, k, L, y, '10.5px ' + F_MONO, ink2, 'left');
+      rcText(g, v, R, y, (big ? '700 12px ' : '700 11px ') + F_MONO, ink, 'right');
+    }
+    row(158, t('rcShift'), lastRun.shiftText || (BANDS[0].from + ' – ' + BANDS[lastRun.band].to));
+    row(179, t('rcServe'), t('served').replace('{n}', lastRun.served));
+    row(200, t('rcMiss'), t('times').replace('{n}', lastRun.mistakes));
+    row(221, t('rcCombo'), '×' + lastRun.combo);
+    rcDash(g, 231, L, R, line);
+    row(255, t('rcWage'), '₩' + fmt(lastRun.wage));
+    row(276, t('rcTip'), '₩' + fmt(lastRun.tip));
+    rcDash(g, 286, L, R, line);
+
+    // total
+    rcText(g, t('rcTotal'), L, 313, '15px ' + F_JUA, ink, 'left');
+    rcText(g, '₩' + fmt(lastRun.total), R, 319, '700 29px ' + F_MONO, sage, 'right');
+
+    // best record
+    if (lastRun.isNew) {
+      rcText(g, t('newBest').replace('{n}', fmt(lastRun.wage)), CX, 338, '700 10px ' + F_SANS, rose, 'center');
+    } else {
+      rcText(g, t('bestRec').replace('{n}', fmt(bestWage)), CX, 338, '10px ' + F_SANS, ink2, 'center');
+    }
+
+    // cheer note on a paper strip
+    g.font = '13px ' + F_JUA;
+    var lines = rcWrap(g, cheer, 286);
+    if (lines.length > 3) lines = lines.slice(0, 3);
+    if (lines.length) {
+      var boxH = lines.length * 18 + 14, boxCy = 386;
+      g.save();
+      g.translate(CX, boxCy);
+      g.rotate(-1.2 * Math.PI / 180);
+      g.fillStyle = '#F4E7D0';
+      rcRound(g, -160, -boxH / 2, 320, boxH, 5); g.fill();
+      g.fillStyle = ink; g.textAlign = 'center'; g.font = '13px ' + F_JUA;
+      for (var li = 0; li < lines.length; li++) g.fillText(lines[li], 0, -boxH / 2 + 20 + li * 18);
+      g.restore();
+    }
+
+    // barcode
+    var rnd = seededRand(Math.round(lastRun.total) * 7919 + Math.round(lastRun.wage) * 131 + lastRun.served * 37 + 11);
+    var bx = L + 4, byTop = 438, bh = 40, bEnd = R - 4;
+    g.fillStyle = ink;
+    while (bx < bEnd - 2) {
+      var bw = 1 + Math.floor(rnd() * 3);
+      var gap = 1 + Math.floor(rnd() * 3);
+      var hh = bh - Math.floor(rnd() * 7);
+      if (bx + bw > bEnd) break;
+      g.fillRect(bx, byTop + (bh - hh), bw, hh);
+      bx += bw + gap;
+    }
+
+    // serial + footer
+    rcSpaced(g, 'NO. ' + (lastRun.when || rcWhen()).replace(/[^0-9]/g, '').slice(0, 12) + ' · ' + t('served').replace('{n}', lastRun.served), CX, 494, '7.5px ' + F_MONO, ink2, 1.2);
+    rcSpaced(g, 'DaruLab · ALBA CAT', CX, 516, '8px ' + F_MONO, ink2, 2.4);
+
+    return cv;
+  }
+
+  function rcWhen() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    var mime = (/:([^;]+);/.exec(parts[0]) || [null, 'image/png'])[1];
+    var bin = window.atob(parts[1]);
+    var len = bin.length, arr = new Uint8Array(len);
+    for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function flash() {
+    var d = document.createElement('div');
+    d.className = 'flash';
+    if (stageEl) stageEl.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 470);
+  }
+
+  function resToast(msg) {
+    var el = $('resToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+
+  function downloadDataUrl(url, name) {
+    var a = $('rcDownload');
+    if (!a) return;
+    try { a.setAttribute('download', name); } catch (e) {}
+    try { a.href = url; } catch (e2) {}
+    try { a.click(); } catch (e3) {}
+  }
+
+  function shareText() {
+    if (!lastRun) return '';
+    return lang === 'ko'
+      ? '알바캣에서 오늘 알바했어! 오늘의 정산 ₩' + fmt(lastRun.total)
+      : "I worked a shift in Alba Cat! Today's total ₩" + fmt(lastRun.total);
+  }
+
+  function shareReceipt(forceDownload) {
+    if (!lastRun) return false;
+    var cv = null, url = null;
+    try { cv = drawReceiptCanvas(); } catch (e) { cv = null; }
+    if (!cv) { resToast(t('shareFail')); return false; }
+    try { url = cv.toDataURL('image/png'); } catch (e2) { resToast(t('shareFail')); return false; }
+    if (!url || url.length < 200) { resToast(t('shareFail')); return false; }
+
+    var name = 'alba-cat-receipt-' + Math.round(lastRun.total) + '.png';
+    flash();
+    sfx.shutter();
+
+    // 1) the phone's own share sheet, when the browser allows files
+    if (!forceDownload && typeof navigator !== 'undefined' && navigator.share) {
+      var file = null;
+      try { file = new File([dataUrlToBlob(url)], name, { type: 'image/png' }); } catch (e3) { file = null; }
+      if (file) {
+        var canAndWill = true;
+        try { if (navigator.canShare) canAndWill = navigator.canShare({ files: [file] }); } catch (e4) { canAndWill = false; }
+        if (canAndWill) {
+          try {
+            var res = navigator.share({ files: [file], title: t('shareTitle'), text: shareText() });
+            if (res && typeof res.then === 'function') {
+              res.then(function () {}, function (err) {
+                if (err && err.name === 'AbortError') return;
+                downloadDataUrl(url, name); resToast(t('shareReady'));
+              });
+            }
+            return true;
+          } catch (e5) { /* fall through to the download link */ }
+        }
+      }
+    }
+
+    // 2) mini-app: a data: URL on <a download> hands the file to the phone's share sheet
+    downloadDataUrl(url, name);
+    resToast(t('shareReady'));
+    return true;
+  }
+
+  /* ================= intro ================= */
+  var introActive = false, introIdx = 0, introTimer = null;
+  function startIntro() {
+    introActive = true; introIdx = 0;
+    state = 'intro';
+    $('intro').classList.remove('hidden', 'fadeout');
+    showPanel();
+  }
+  function showPanel() {
+    var p = t('intro')[introIdx];
+    $('panelImg').src = 'intro-' + (introIdx + 1) + '.jpg';
+    $('panelCap').textContent = p.cap;
+    $('panelStamp').textContent = p.stamp;
+    var dots = $('panelDots').querySelectorAll('i');
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === introIdx);
+    var wrap = $('panelShot');
+    wrap.style.animation = 'none';
+    void wrap.offsetWidth;
+    wrap.style.animation = 'fadeIn .3s ease both';
+    sfx.tap();
+    clearTimeout(introTimer);
+    introTimer = setTimeout(stepIntro, 2800);
+  }
+  function stepIntro() {
+    if (!introActive) return;
+    if (introIdx >= 3) { endIntro(); return; }
+    introIdx++;
+    showPanel();
+  }
+  function endIntro() {
+    if (!introActive) return;
+    introActive = false;
+    clearTimeout(introTimer);
+    store.set(K_SEEN, '1');
+    var el = $('intro');
+    el.classList.add('fadeout');
+    setTimeout(function () { el.classList.add('hidden'); el.classList.remove('fadeout'); }, 200);
+    state = 'ready';
+  }
+
+  /* ================= wiring ================= */
+  var keys = document.querySelectorAll('.key');
+  for (var i = 0; i < keys.length; i++) {
+    (function (btn) {
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        tapServe(btn.getAttribute('data-item'), btn);
+      });
+    })(keys[i]);
+  }
+  $('passBtn').addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    tapPass($('passBtn'));
+  });
+
+  $('startBtn').addEventListener('click', function () {
+    initAudio();
+    $('start').classList.add('hidden');
+    resetRun();
+    beginBand(0);
+  });
+  $('introBtn2').addEventListener('click', function () {
+    initAudio();
+    startIntro();
+  });
+  $('retryBtn').addEventListener('click', function () {
+    initAudio();
+    $('result').classList.add('hidden');
+    resetRun();
+    beginBand(0);
+  });
+  $('shareBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    initAudio();
+    shareReceipt(false);
+  });
+  $('saveBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    initAudio();
+    shareReceipt(true);
+  });
+
+  $('intro').addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'skipBtn') { endIntro(); return; }
+    stepIntro();
+  });
+  $('skipBtn').addEventListener('click', function (e) { e.stopPropagation(); endIntro(); });
+
+  $('bandCard').addEventListener('click', function () { hideBandCard(); });
+
+  langBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    lang = lang === 'ko' ? 'en' : 'ko';
+    store.set(K_LANG, lang);
+    applyLang();
+  });
+  soundBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    muted = !muted;
+    store.set(K_SOUND, muted ? '0' : '1');
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    if (!muted) { initAudio(); sfx.tap(); }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && state === 'play' && order) {
+      order.t0 = performance.now();
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (state === 'play' && order) order.t0 = performance.now();
+  });
+
+  /* ================= boot ================= */
+  (function boot() {
+    applyLang();
+    renderStats();
+    renderHearts();
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    // preload expressions
+    ['cat-normal.png', 'cat-rush.png', 'cat-happy.png', 'intro-1.jpg', 'intro-2.jpg', 'intro-3.jpg', 'intro-4.jpg'].forEach(function (src) {
+      var im = new Image(); im.src = src;
+    });
+    $('start').classList.remove('hidden');
+    if (plays === 0 && !store.get(K_SEEN)) {
+      setTimeout(function () { if (state === 'ready') startIntro(); }, 450);
+    }
+    rafId = requestAnimationFrame(loop);
+  })();
+
+  // expose for tests
+  window.__alba = {
+    get state() { return state; },
+    get order() { return order; },
+    get hearts() { return hearts; },
+    get combo() { return combo; },
+    get wage() { return wage; },
+    get tip() { return tipTotal; },
+    get band() { return bandIdx; },
+    get served() { return servedCount; },
+    get mistakes() { return mistakeCount; },
+    tapServe: tapServe,
+    tapPass: tapPass,
+    spawnOrder: spawnOrder,
+    hideBandCard: hideBandCard,
+    setState: function (s) { state = s; },
+    beginBand: beginBand,
+    resetRun: resetRun,
+    start: function () { resetRun(); beginBand(0); },
+    BANDS: BANDS,
+    ITEMS: ITEMS,
+    CUSTOMERS: CUSTOMERS,
+    customerSVG: customerSVG,
+    get lastRun() { return lastRun; },
+    drawReceiptCanvas: drawReceiptCanvas,
+    shareReceipt: shareReceipt,
+    shareText: shareText
+  };
+})();
+</script>
+</body>
+</html>
